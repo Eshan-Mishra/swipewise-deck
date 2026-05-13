@@ -1,0 +1,620 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>SwipeWise — Investor Deck</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; overflow-x: hidden; }
+html { scroll-snap-type: y mandatory; scroll-behavior: smooth; }
+
+.slide {
+    width: 100vw;
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
+    scroll-snap-align: start;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+}
+.slide-content {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    max-height: 100%;
+    overflow: hidden;
+    padding: var(--slide-padding);
+}
+
+:root {
+    --title-size: clamp(1.5rem, 4.5vw, 3.5rem);
+    --hero-size: clamp(2.5rem, 8vw, 7rem);
+    --h2-size: clamp(1.25rem, 3.5vw, 2.5rem);
+    --h3-size: clamp(1rem, 2.5vw, 1.75rem);
+    --body-size: clamp(0.85rem, 1.5vw, 1.15rem);
+    --small-size: clamp(0.7rem, 1vw, 0.9rem);
+    --micro-size: clamp(0.6rem, 0.9vw, 0.78rem);
+
+    --slide-padding: clamp(1.25rem, 4.5vw, 5rem);
+    --content-gap: clamp(0.5rem, 2vw, 2rem);
+    --element-gap: clamp(0.25rem, 1vw, 1rem);
+
+    --ink: #0a0a0a;
+    --ink-2: #141414;
+    --ink-3: #1f1f1f;
+    --paper: #fafaf8;
+    --paper-dim: #c9c9c4;
+    --accent: #ff5b1f;
+    --accent-soft: #ffb37a;
+    --line: rgba(250, 250, 248, 0.14);
+}
+
+body {
+    background: var(--ink);
+    color: var(--paper);
+    font-family: 'Space Grotesk', system-ui, sans-serif;
+    font-size: var(--body-size);
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+}
+
+.display { font-family: 'Archivo Black', 'Space Grotesk', sans-serif; letter-spacing: -0.02em; line-height: 0.95; text-transform: uppercase; }
+.mono { font-family: 'JetBrains Mono', monospace; }
+
+.slide::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(1200px 600px at 100% 0%, rgba(255, 91, 31, 0.08), transparent 60%),
+                radial-gradient(900px 600px at 0% 100%, rgba(255, 91, 31, 0.05), transparent 60%);
+    pointer-events: none;
+}
+
+.frame-top, .frame-bot {
+    position: absolute;
+    left: var(--slide-padding);
+    right: var(--slide-padding);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: var(--micro-size);
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--paper-dim);
+    z-index: 2;
+}
+.frame-top { top: clamp(0.9rem, 2.2vh, 1.6rem); }
+.frame-bot { bottom: clamp(0.9rem, 2.2vh, 1.6rem); }
+.frame-bot .progress { display: flex; gap: 6px; }
+.frame-bot .progress span { width: clamp(14px, 1.6vw, 22px); height: 2px; background: var(--line); transition: background 0.4s ease; }
+.frame-bot .progress span.active { background: var(--accent); }
+.slide-num { color: var(--accent); font-weight: 600; }
+
+/* Cover */
+.cover { background: var(--ink); }
+.cover .slide-content { gap: clamp(0.75rem, 2vh, 1.5rem); }
+.cover .eyebrow {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: var(--small-size);
+    letter-spacing: 0.4em;
+    color: var(--accent);
+    text-transform: uppercase;
+}
+.cover .tagline { font-size: var(--h2-size); max-width: 22ch; line-height: 1.15; color: var(--paper); font-weight: 300; }
+.cover .meta {
+    margin-top: clamp(1rem, 4vh, 2.5rem);
+    display: flex;
+    flex-wrap: wrap;
+    gap: clamp(1rem, 3vw, 2.5rem);
+    align-items: baseline;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: var(--small-size);
+    color: var(--paper-dim);
+    text-transform: uppercase;
+    letter-spacing: 0.2em;
+}
+.cover .meta b { color: var(--paper); font-weight: 600; }
+
+/* Numbered layout */
+.numbered .slide-content {
+    display: grid;
+    grid-template-columns: minmax(0, 0.75fr) minmax(0, 1.25fr);
+    gap: clamp(1rem, 4vw, 3rem);
+    align-items: center;
+}
+.numbered .left { display: flex; flex-direction: column; gap: 0.75rem; }
+.numbered .section-num {
+    font-family: 'Archivo Black', sans-serif;
+    font-size: clamp(4rem, 13vw, 11rem);
+    line-height: 0.85;
+    color: var(--accent);
+    letter-spacing: -0.04em;
+}
+.numbered .section-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: var(--small-size);
+    letter-spacing: 0.32em;
+    color: var(--paper-dim);
+    text-transform: uppercase;
+}
+.numbered .right { display: flex; flex-direction: column; gap: clamp(0.75rem, 2vh, 1.25rem); min-width: 0; }
+.numbered h2 { font-size: var(--title-size); line-height: 0.95; }
+.numbered p.lede {
+    font-size: var(--h3-size);
+    color: var(--paper);
+    font-weight: 300;
+    line-height: 1.3;
+    max-width: 38ch;
+}
+
+/* FIXED BULLETS — block li with absolute-positioned dash; inline text flows naturally */
+.numbered ul.bullets {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: clamp(0.55rem, 1.5vh, 1rem);
+    margin-top: clamp(0.4rem, 1.5vh, 0.8rem);
+}
+.numbered ul.bullets li {
+    position: relative;
+    display: block;
+    padding-left: clamp(1.5rem, 2vw, 2rem);
+    font-size: var(--body-size);
+    color: var(--paper);
+    line-height: 1.4;
+    max-width: 58ch;
+}
+.numbered ul.bullets li::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0.62em;
+    width: clamp(12px, 1.2vw, 18px);
+    height: 2px;
+    background: var(--accent);
+}
+.numbered ul.bullets li b { color: var(--paper); font-weight: 700; }
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: clamp(0.75rem, 2vw, 2rem);
+    margin-top: clamp(0.75rem, 3vh, 1.75rem);
+}
+.stat {
+    border-top: 2px solid var(--accent);
+    padding-top: clamp(0.5rem, 1.2vh, 0.9rem);
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+.stat .num { font-family: 'Archivo Black', sans-serif; font-size: clamp(1.75rem, 5vw, 3.5rem); line-height: 0.95; color: var(--paper); }
+.stat .lbl { font-family: 'JetBrains Mono', monospace; font-size: var(--micro-size); letter-spacing: 0.22em; color: var(--paper-dim); text-transform: uppercase; line-height: 1.35; }
+
+.grid-features { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(0.6rem, 1.6vw, 1.2rem); margin-top: clamp(0.5rem, 2vh, 1.25rem); }
+.feat { border: 1px solid var(--line); background: var(--ink-2); padding: clamp(0.9rem, 2vw, 1.4rem); display: flex; flex-direction: column; gap: 0.4rem; transition: border-color 0.3s ease, background 0.3s ease; }
+.feat:hover { border-color: var(--accent); }
+.feat .tag { font-family: 'JetBrains Mono', monospace; font-size: var(--micro-size); letter-spacing: 0.22em; color: var(--accent); text-transform: uppercase; }
+.feat h4 { font-family: 'Archivo Black', sans-serif; font-size: var(--h3-size); text-transform: uppercase; letter-spacing: -0.01em; line-height: 1.05; }
+.feat p { font-size: var(--small-size); color: var(--paper-dim); line-height: 1.4; }
+
+.flow { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(0.6rem, 1.5vw, 1.25rem); margin-top: clamp(0.5rem, 2vh, 1.5rem); }
+.step { background: var(--ink-2); border: 1px solid var(--line); padding: clamp(0.9rem, 2vw, 1.4rem); display: flex; flex-direction: column; gap: 0.5rem; }
+.step .idx { font-family: 'Archivo Black', sans-serif; font-size: clamp(1.75rem, 4vw, 2.75rem); color: var(--accent); line-height: 1; }
+.step h4 { font-family: 'Archivo Black', sans-serif; font-size: var(--h3-size); text-transform: uppercase; line-height: 1.05; }
+.step p { font-size: var(--small-size); color: var(--paper-dim); line-height: 1.4; }
+
+.tiers { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(0.75rem, 2vw, 1.5rem); margin-top: clamp(0.5rem, 2vh, 1.5rem); }
+.tier { border: 1px solid var(--line); padding: clamp(1rem, 2.4vw, 1.75rem); background: var(--ink-2); display: flex; flex-direction: column; gap: 0.5rem; }
+.tier.pro { background: var(--accent); color: var(--ink); border-color: var(--accent); }
+.tier .name { font-family: 'JetBrains Mono', monospace; font-size: var(--micro-size); letter-spacing: 0.3em; text-transform: uppercase; }
+.tier .price { font-family: 'Archivo Black', sans-serif; font-size: clamp(1.6rem, 4.2vw, 2.8rem); line-height: 0.95; }
+.tier .price small { font-family: 'Space Grotesk', sans-serif; font-size: 0.4em; letter-spacing: 0.1em; opacity: 0.8; }
+.tier ul { list-style: none; display: flex; flex-direction: column; gap: 0.35rem; margin-top: 0.4rem; }
+.tier ul li { font-size: var(--small-size); display: flex; gap: 0.5rem; align-items: baseline; }
+.tier ul li::before { content: "→"; opacity: 0.8; }
+
+.compare { margin-top: clamp(0.5rem, 2vh, 1.25rem); border: 1px solid var(--line); }
+.compare .row { display: grid; grid-template-columns: 1.5fr repeat(3, 1fr); border-top: 1px solid var(--line); }
+.compare .row:first-child { border-top: 0; }
+.compare .cell { padding: clamp(0.55rem, 1.4vw, 0.95rem); font-size: var(--small-size); border-left: 1px solid var(--line); display: flex; align-items: center; }
+.compare .cell:first-child { border-left: 0; font-family: 'JetBrains Mono', monospace; font-size: var(--micro-size); letter-spacing: 0.18em; text-transform: uppercase; color: var(--paper-dim); }
+.compare .head .cell { background: var(--ink-2); font-family: 'Archivo Black', sans-serif; text-transform: uppercase; font-size: var(--small-size); letter-spacing: 0.04em; color: var(--paper); }
+.compare .head .cell.us { background: var(--accent); color: var(--ink); }
+.compare .yes { color: var(--accent); font-weight: 700; }
+.compare .partial { color: var(--accent-soft); font-weight: 600; }
+.compare .no { color: var(--paper-dim); opacity: 0.5; }
+.compare .us-cell { background: rgba(255, 91, 31, 0.08); }
+
+.ask .slide-content { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); gap: clamp(1rem, 4vw, 3rem); align-items: center; }
+.ask .left { display: flex; flex-direction: column; gap: clamp(0.5rem, 2vh, 1.25rem); }
+.ask .label { font-family: 'JetBrains Mono', monospace; font-size: var(--small-size); letter-spacing: 0.32em; color: var(--accent); text-transform: uppercase; }
+.ask h2 { font-size: var(--hero-size); line-height: 0.9; }
+.ask h2 .accent { color: var(--accent); }
+.ask .right { display: flex; flex-direction: column; gap: 0.6rem; }
+.ask .use { border-left: 3px solid var(--accent); padding: clamp(0.5rem, 1.2vw, 0.85rem) clamp(0.75rem, 2vw, 1.25rem); background: var(--ink-2); }
+.ask .use .pct { font-family: 'Archivo Black', sans-serif; font-size: var(--h3-size); color: var(--accent); }
+.ask .use .what { font-size: var(--small-size); color: var(--paper); }
+.ask .use .why { font-size: var(--micro-size); color: var(--paper-dim); margin-top: 0.2rem; }
+.ask .contact { margin-top: clamp(0.75rem, 2.5vh, 1.5rem); font-family: 'JetBrains Mono', monospace; font-size: var(--small-size); letter-spacing: 0.2em; text-transform: uppercase; color: var(--paper-dim); }
+.ask .contact b { color: var(--paper); }
+
+.pull-quote { border-left: 4px solid var(--accent); padding: clamp(0.5rem, 1.5vw, 1rem) clamp(0.75rem, 2vw, 1.5rem); font-size: var(--h3-size); font-style: italic; color: var(--paper); max-width: 30ch; margin-top: clamp(0.5rem, 2vh, 1rem); }
+.pull-quote cite { display: block; margin-top: 0.5rem; font-style: normal; font-family: 'JetBrains Mono', monospace; font-size: var(--micro-size); letter-spacing: 0.2em; text-transform: uppercase; color: var(--paper-dim); }
+
+.reveal { opacity: 0; transform: translateY(24px); transition: opacity 0.7s ease, transform 0.7s ease; }
+.reveal.in { opacity: 1; transform: translateY(0); }
+.reveal.d1 { transition-delay: 0.08s; }
+.reveal.d2 { transition-delay: 0.16s; }
+.reveal.d3 { transition-delay: 0.24s; }
+.reveal.d4 { transition-delay: 0.32s; }
+.reveal.d5 { transition-delay: 0.40s; }
+.reveal.d6 { transition-delay: 0.48s; }
+
+.hint { position: fixed; right: var(--slide-padding); bottom: var(--slide-padding); font-family: 'JetBrains Mono', monospace; font-size: var(--micro-size); letter-spacing: 0.18em; text-transform: uppercase; color: var(--paper-dim); opacity: 0.6; pointer-events: none; z-index: 5; }
+.hint .key { border: 1px solid var(--line); padding: 2px 6px; border-radius: 3px; margin: 0 0.15rem; color: var(--paper); }
+
+.grid-overlay { position: absolute; inset: 0; background-image: linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px); background-size: clamp(40px, 6vw, 80px) clamp(40px, 6vw, 80px); opacity: 0.25; pointer-events: none; mask-image: radial-gradient(circle at 50% 50%, black 30%, transparent 75%); }
+
+@media (max-height: 800px) {
+    :root { --title-size: clamp(1.4rem, 4vw, 2.75rem); --hero-size: clamp(2.2rem, 7vw, 5.5rem); --h2-size: clamp(1.1rem, 3vw, 2rem); }
+    .numbered .section-num { font-size: clamp(3.5rem, 11vw, 9rem); }
+}
+@media (max-height: 700px) {
+    :root { --slide-padding: clamp(0.9rem, 3vw, 2.5rem); --title-size: clamp(1.25rem, 3.5vw, 2.25rem); --hero-size: clamp(2rem, 6vw, 4.5rem); --h2-size: clamp(1.05rem, 3vw, 1.85rem); }
+    .numbered .section-num { font-size: clamp(3rem, 9vw, 7rem); }
+}
+@media (max-height: 600px) {
+    :root { --slide-padding: clamp(0.6rem, 2.5vw, 1.5rem); --title-size: clamp(1.1rem, 3vw, 1.75rem); --body-size: clamp(0.72rem, 1.2vw, 0.95rem); }
+    .frame-top, .frame-bot, .hint { display: none; }
+}
+@media (max-width: 700px) {
+    .numbered .slide-content { grid-template-columns: 1fr; gap: clamp(0.5rem, 2vh, 1.25rem); }
+    .numbered .section-num { font-size: clamp(4rem, 22vw, 8rem); }
+    .grid-features, .flow, .tiers, .stats { grid-template-columns: 1fr; }
+    .compare .row { grid-template-columns: 1fr; }
+    .compare .cell { border-left: 0; border-top: 1px solid var(--line); }
+    .ask .slide-content { grid-template-columns: 1fr; }
+    .hint { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.2s !important; }
+    html { scroll-behavior: auto; }
+    .reveal { opacity: 1; transform: none; }
+}
+</style>
+</head>
+<body>
+
+<!-- SLIDE 1 — COVER -->
+<section class="slide cover" data-idx="1">
+    <div class="grid-overlay"></div>
+    <header class="frame-top">
+        <span>SwipeWise / Investor Brief</span>
+        <span>May 2026</span>
+    </header>
+    <div class="slide-content">
+        <span class="eyebrow reveal">Confidential — Seed Round</span>
+        <h1 class="display reveal d1" style="font-size: var(--hero-size); line-height: 0.85;">Swipe<br/>Wise<span style="color:var(--accent)">.</span></h1>
+        <p class="tagline reveal d2">Every swipe earns you more — because we pick the card.</p>
+        <div class="meta reveal d3">
+            <span><b>Fintech</b> / India / Credit</span>
+            <span><b>FY26</b> Pre-Launch</span>
+            <span class="mono">/01</span>
+        </div>
+    </div>
+    <footer class="frame-bot">
+        <span>Eshan Mishra · Founder</span>
+        <span class="slide-num">01 / 10</span>
+    </footer>
+</section>
+
+<!-- SLIDE 2 — PROBLEM -->
+<section class="slide numbered" data-idx="2">
+    <header class="frame-top"><span>Problem</span><span class="mono">/02</span></header>
+    <div class="slide-content">
+        <div class="left">
+            <span class="section-label reveal">The Problem</span>
+            <div class="section-num display reveal d1">01</div>
+        </div>
+        <div class="right">
+            <h2 class="display reveal"><span style="color:var(--accent)">70%</span> of cardholders fail to maximise rewards.</h2>
+            <p class="lede reveal d1">An estimated ₹15,000–25,000 Cr is left on the table every year. Each card has its own reward map — categories, caps, slabs, partner channels. Nobody can keep track.</p>
+            <ul class="bullets">
+                <li class="reveal d2">90% of users redeem points sub-optimally; 50% let points expire.</li>
+                <li class="reveal d3">Caps, bonus categories, slab rates change every quarter.</li>
+                <li class="reveal d4">SmartBuy, iShop, fuel surcharge — every program has its trap.</li>
+                <li class="reveal d5">No tool tells you the right card before you swipe.</li>
+            </ul>
+        </div>
+    </div>
+    <footer class="frame-bot">
+        <span>SaveSage Pan-India Survey 2025 · n=5,000+</span>
+        <span class="progress" aria-hidden="true"></span>
+        <span class="slide-num">02 / 10</span>
+    </footer>
+</section>
+
+<!-- SLIDE 3 — SOLUTION -->
+<section class="slide numbered" data-idx="3">
+    <header class="frame-top"><span>Solution</span><span class="mono">/03</span></header>
+    <div class="slide-content">
+        <div class="left">
+            <span class="section-label reveal">The Solution</span>
+            <div class="section-num display reveal d1">02</div>
+        </div>
+        <div class="right">
+            <h2 class="display reveal">Pre-swipe<br/>intelligence.</h2>
+            <p class="lede reveal d1">One tap. The right card. Every time. SwipeWise reads your wallet, the merchant, the cap state, the partner channel — and surfaces the card that earns the most rupees right now.</p>
+            <div class="pull-quote reveal d2">
+                "Not points. Not cashback. Rupees in your pocket."
+                <cite>— Core principle</cite>
+            </div>
+        </div>
+    </div>
+    <footer class="frame-bot"><span>SwipeWise · Investor Brief</span><span class="slide-num">03 / 10</span></footer>
+</section>
+
+<!-- SLIDE 4 — HOW IT WORKS -->
+<section class="slide" data-idx="4">
+    <header class="frame-top"><span>How It Works</span><span class="mono">/04</span></header>
+    <div class="slide-content">
+        <div style="display:flex;flex-direction:column;gap:clamp(0.4rem,1.5vh,0.8rem);">
+            <span class="reveal" style="font-family:'JetBrains Mono',monospace;font-size:var(--small-size);letter-spacing:0.32em;color:var(--paper-dim);text-transform:uppercase;">Pipeline</span>
+            <h2 class="display reveal d1" style="font-size:var(--title-size);line-height:0.95;">Three steps. Sub-second.</h2>
+            <p class="reveal d2" style="font-size:var(--h3-size);font-weight:300;color:var(--paper-dim);max-width:50ch;">Every transaction routes through one engine — value-aware, cap-aware, channel-aware.</p>
+        </div>
+        <div class="flow">
+            <div class="step reveal d3"><span class="idx">01</span><h4>Tap merchant</h4><p>User picks where they're spending. MCC + category resolved on the fly from a 500+ merchant graph.</p></div>
+            <div class="step reveal d4"><span class="idx">02</span><h4>Engine analyzes</h4><p>Reward triple (earn × channel × VPP) computed across every owned card. Caps, slabs, surcharges enforced.</p></div>
+            <div class="step reveal d5"><span class="idx">03</span><h4>Best card surfaced</h4><p>Net rupee value ranked. Reasoning shown. Algorithmic fallback if LLM is slow — never blocks the swipe.</p></div>
+        </div>
+    </div>
+    <footer class="frame-bot"><span>SwipeWise · Investor Brief</span><span class="slide-num">04 / 10</span></footer>
+</section>
+
+<!-- SLIDE 5 — MARKET (fact-checked) -->
+<section class="slide numbered" data-idx="5">
+    <header class="frame-top"><span>Market</span><span class="mono">/05</span></header>
+    <div class="slide-content">
+        <div class="left">
+            <span class="section-label reveal">The Market</span>
+            <div class="section-num display reveal d1">03</div>
+        </div>
+        <div class="right">
+            <h2 class="display reveal">India's credit card market keeps <span style="color:var(--accent)">compounding.</span></h2>
+            <div class="stats">
+                <div class="stat reveal d2"><span class="num">118M+</span><span class="lbl">Cards in force<br/>RBI · Mar 2026</span></div>
+                <div class="stat reveal d3"><span class="num">₹23.6T</span><span class="lbl">Annual spend<br/>FY26</span></div>
+                <div class="stat reveal d4"><span class="num">19%</span><span class="lbl">3-yr CAGR<br/>on card spend</span></div>
+            </div>
+            <p class="reveal d5" style="margin-top:clamp(0.5rem,1.5vh,1rem);font-size:var(--small-size);color:var(--paper-dim);max-width:55ch;">HDFC + ICICI hold ~37% of cards-in-force and ~42% of spend. Start where the volume is. Expand to Axis, SBI, Amex by Year 2.</p>
+        </div>
+    </div>
+    <footer class="frame-bot"><span>Sources: RBI · Business Standard · StartupTalky FY26</span><span class="slide-num">05 / 10</span></footer>
+</section>
+
+<!-- SLIDE 6 — PRODUCT -->
+<section class="slide" data-idx="6">
+    <header class="frame-top"><span>Product</span><span class="mono">/06</span></header>
+    <div class="slide-content">
+        <div style="display:flex;flex-direction:column;gap:clamp(0.4rem,1.5vh,0.8rem);">
+            <span class="reveal" style="font-family:'JetBrains Mono',monospace;font-size:var(--small-size);letter-spacing:0.32em;color:var(--paper-dim);text-transform:uppercase;">The Product</span>
+            <h2 class="display reveal d1" style="font-size:var(--title-size);line-height:0.95;">One app. Four reasons<br/>to open it daily.</h2>
+        </div>
+        <div class="grid-features">
+            <div class="feat reveal d2"><span class="tag">Pre-Swipe</span><h4>The right card, before you tap.</h4><p>MCC-aware ranking. Cap and slab math live. Algorithmic fallback under 200ms.</p></div>
+            <div class="feat reveal d3"><span class="tag">NLQ Chat</span><h4>Ask anything about your wallet.</h4><p>"Should I keep my Regalia?" "What's left of my Q1 cap?" Conversational answers from structured DB.</p></div>
+            <div class="feat reveal d4"><span class="tag">Insights</span><h4>Portfolio dashboard.</h4><p>Earned vs lost vs expiring. Spend by category. Reward velocity. Built on a single source-of-truth ledger.</p></div>
+            <div class="feat reveal d5"><span class="tag">Goals</span><h4>Hit milestones on purpose.</h4><p>Threshold-crossing logic surfaces the exact spend to unlock the next free voucher or annual fee waiver.</p></div>
+        </div>
+    </div>
+    <footer class="frame-bot"><span>SwipeWise · Investor Brief</span><span class="slide-num">06 / 10</span></footer>
+</section>
+
+<!-- SLIDE 7 — WHY US / MOAT (FIXED — block-level bullets, inline text flow) -->
+<section class="slide numbered" data-idx="7">
+    <header class="frame-top"><span>Moat</span><span class="mono">/07</span></header>
+    <div class="slide-content">
+        <div class="left">
+            <span class="section-label reveal">Why Us</span>
+            <div class="section-num display reveal d1">04</div>
+        </div>
+        <div class="right">
+            <h2 class="display reveal">Structured truth,<br/>not scraped guesses.</h2>
+            <ul class="bullets">
+                <li class="reveal d2"><b>Structured reward engine.</b> Every card encoded as (earn × channel × VPP) — not free-text rules.</li>
+                <li class="reveal d3"><b>Dual-LLM failover.</b> Gemini primary, Qwen fallback, algorithmic safety net underneath.</li>
+                <li class="reveal d4"><b>Bank-native depth.</b> SmartBuy, iShop, surcharges, lounge quotas all modelled.</li>
+                <li class="reveal d5"><b>Statement-truth ledger.</b> Reward expiry from bank PDFs, not estimation.</li>
+            </ul>
+        </div>
+    </div>
+    <footer class="frame-bot"><span>SwipeWise · Investor Brief</span><span class="slide-num">07 / 10</span></footer>
+</section>
+
+<!-- SLIDE 8 — BUSINESS MODEL -->
+<section class="slide" data-idx="8">
+    <header class="frame-top"><span>Business Model</span><span class="mono">/08</span></header>
+    <div class="slide-content">
+        <div style="display:flex;flex-direction:column;gap:clamp(0.4rem,1.5vh,0.8rem);">
+            <span class="reveal" style="font-family:'JetBrains Mono',monospace;font-size:var(--small-size);letter-spacing:0.32em;color:var(--paper-dim);text-transform:uppercase;">Revenue</span>
+            <h2 class="display reveal d1" style="font-size:var(--title-size);line-height:0.95;">Freemium today.<br/>Affiliate + data tomorrow.</h2>
+        </div>
+        <div class="tiers">
+            <div class="tier reveal d2">
+                <span class="name">Free</span>
+                <span class="price">₹0<small>/mo</small></span>
+                <ul><li>Up to 2 cards</li><li>Basic insights</li><li>Spend alerts</li><li>Manual transaction entry</li></ul>
+            </div>
+            <div class="tier pro reveal d3">
+                <span class="name">Premium</span>
+                <span class="price">₹299<small>/mo</small></span>
+                <ul><li>Unlimited cards</li><li>Pre-swipe AI engine</li><li>NLQ chatbot</li><li>Goals, expiry tracking, statement audit</li></ul>
+            </div>
+        </div>
+        <p class="reveal d4" style="margin-top:clamp(0.5rem,1.5vh,1rem);font-size:var(--small-size);color:var(--paper-dim);max-width:60ch;">
+            <b style="color:var(--paper);">Phase 2:</b> issuer affiliate revenue (₹3–5k per qualified application). <b style="color:var(--paper);">Phase 3:</b> anonymized category spend benchmarks for issuers.
+        </p>
+    </div>
+    <footer class="frame-bot"><span>SwipeWise · Investor Brief</span><span class="slide-num">08 / 10</span></footer>
+</section>
+
+<!-- SLIDE 9 — COMPETITION (CRED + SaveSage Sage) -->
+<section class="slide" data-idx="9">
+    <header class="frame-top"><span>Competition</span><span class="mono">/09</span></header>
+    <div class="slide-content">
+        <div style="display:flex;flex-direction:column;gap:clamp(0.4rem,1.5vh,0.8rem);">
+            <span class="reveal" style="font-family:'JetBrains Mono',monospace;font-size:var(--small-size);letter-spacing:0.32em;color:var(--paper-dim);text-transform:uppercase;">Landscape</span>
+            <h2 class="display reveal d1" style="font-size:var(--title-size);line-height:0.95;">Others tell you what's out there.<br/>We pick the card at checkout.</h2>
+        </div>
+        <div class="compare reveal d2">
+            <div class="row head">
+                <div class="cell">Capability</div>
+                <div class="cell">CRED</div>
+                <div class="cell">SaveSage Sage</div>
+                <div class="cell us">SwipeWise</div>
+            </div>
+            <div class="row">
+                <div class="cell">Bill payment + points conversion</div>
+                <div class="cell yes">✓</div>
+                <div class="cell no">—</div>
+                <div class="cell us-cell no">—</div>
+            </div>
+            <div class="row">
+                <div class="cell">Per-transaction card pick</div>
+                <div class="cell no">—</div>
+                <div class="cell yes">✓</div>
+                <div class="cell us-cell yes">✓</div>
+            </div>
+            <div class="row">
+                <div class="cell">Live cap &amp; slab math</div>
+                <div class="cell no">—</div>
+                <div class="cell partial">partial</div>
+                <div class="cell us-cell yes">✓</div>
+            </div>
+            <div class="row">
+                <div class="cell">Statement-truth ledger</div>
+                <div class="cell no">—</div>
+                <div class="cell no">—</div>
+                <div class="cell us-cell yes">✓</div>
+            </div>
+            <div class="row">
+                <div class="cell">SmartBuy / iShop depth</div>
+                <div class="cell no">—</div>
+                <div class="cell partial">partial</div>
+                <div class="cell us-cell yes">✓</div>
+            </div>
+        </div>
+        <p class="reveal d3" style="margin-top:clamp(0.5rem,1.5vh,1rem);font-size:var(--small-size);color:var(--paper-dim);max-width:62ch;">CRED owns the bill-pay surface. SaveSage Sage has card-pick but light on cap/slab math and statement ledger. <b style="color:var(--paper);">Our wedge: net-rupee accuracy, every swipe, every issuer.</b></p>
+    </div>
+    <footer class="frame-bot"><span>SwipeWise · Investor Brief</span><span class="slide-num">09 / 10</span></footer>
+</section>
+
+<!-- SLIDE 10 — THE ASK -->
+<section class="slide ask" data-idx="10">
+    <div class="grid-overlay"></div>
+    <header class="frame-top"><span>The Ask</span><span class="mono">/10</span></header>
+    <div class="slide-content">
+        <div class="left">
+            <span class="label reveal">Seed Round</span>
+            <h2 class="display reveal d1">Raising <span class="accent">₹4.5 Cr</span><br/>for 20 months<br/>of runway.</h2>
+            <p class="reveal d2" style="font-size:var(--body-size);color:var(--paper-dim);max-width:34ch;">Public launch. HDFC + ICICI Day-1. Axis + SBI by month 9. Series-A metrics by month 18.</p>
+            <p class="contact reveal d3"><b>eshan@velox.app</b><br/>swipewise.app</p>
+        </div>
+        <div class="right">
+            <div class="use reveal d2"><div class="pct">50%</div><div class="what">Engineering &amp; AI infra</div><div class="why">Multi-issuer engine, statement OCR, fullstack hire</div></div>
+            <div class="use reveal d3"><div class="pct">20%</div><div class="what">Go-to-market</div><div class="why">Performance, creator partners, ASO</div></div>
+            <div class="use reveal d4"><div class="pct">8%</div><div class="what">Compliance &amp; legal</div><div class="why">AA framework, data-protection, RBI sandbox</div></div>
+            <div class="use reveal d5"><div class="pct">7%</div><div class="what">Hiring &amp; recruiting</div><div class="why">PM, founding eng, recruiter fees</div></div>
+            <div class="use reveal d6"><div class="pct">15%</div><div class="what">Ops &amp; buffer</div><div class="why">Tooling, accounting, runway cushion</div></div>
+        </div>
+    </div>
+    <footer class="frame-bot"><span>SwipeWise · Investor Brief · May 2026</span><span class="slide-num">10 / 10</span></footer>
+</section>
+
+<div class="hint">
+    <span class="key">↓</span> next
+    <span class="key">↑</span> prev
+    <span class="key">F</span> fullscreen
+</div>
+
+<script>
+(() => {
+    const slides = Array.from(document.querySelectorAll('.slide'));
+    const total = slides.length;
+
+    slides.forEach((slide, i) => {
+        const prog = slide.querySelector('.progress');
+        if (!prog) return;
+        prog.innerHTML = '';
+        for (let n = 0; n < total; n++) {
+            const s = document.createElement('span');
+            if (n === i) s.classList.add('active');
+            prog.appendChild(s);
+        }
+    });
+
+    const io = new IntersectionObserver((entries) => {
+        entries.forEach(e => {
+            if (e.isIntersecting) e.target.querySelectorAll('.reveal').forEach(el => el.classList.add('in'));
+            else e.target.querySelectorAll('.reveal').forEach(el => el.classList.remove('in'));
+        });
+    }, { threshold: 0.45 });
+    slides.forEach(s => io.observe(s));
+
+    let current = 0;
+    const go = (i, smooth = true) => {
+        current = Math.max(0, Math.min(total - 1, i));
+        slides[current].scrollIntoView({ behavior: smooth ? 'smooth' : 'auto', block: 'start' });
+    };
+
+    const trackIo = new IntersectionObserver((entries) => {
+        entries.forEach(e => {
+            if (e.isIntersecting && e.intersectionRatio > 0.5) current = slides.indexOf(e.target);
+        });
+    }, { threshold: [0.5] });
+    slides.forEach(s => trackIo.observe(s));
+
+    window.addEventListener('keydown', (e) => {
+        switch (e.key) {
+            case 'ArrowDown': case 'ArrowRight': case 'PageDown': case ' ':
+                e.preventDefault(); go(current + 1); break;
+            case 'ArrowUp': case 'ArrowLeft': case 'PageUp':
+                e.preventDefault(); go(current - 1); break;
+            case 'Home': e.preventDefault(); go(0); break;
+            case 'End': e.preventDefault(); go(total - 1); break;
+            case 'f': case 'F':
+                if (document.fullscreenElement) document.exitFullscreen();
+                else document.documentElement.requestFullscreen();
+                break;
+        }
+    });
+
+    let wheelLock = false;
+    window.addEventListener('wheel', (e) => {
+        if (wheelLock || Math.abs(e.deltaY) < 30) return;
+        wheelLock = true;
+        go(current + (e.deltaY > 0 ? 1 : -1));
+        setTimeout(() => { wheelLock = false; }, 700);
+    }, { passive: true });
+
+    let touchStartY = null;
+    window.addEventListener('touchstart', (e) => { touchStartY = e.touches[0].clientY; }, { passive: true });
+    window.addEventListener('touchend', (e) => {
+        if (touchStartY == null) return;
+        const dy = (e.changedTouches[0].clientY - touchStartY);
+        if (Math.abs(dy) > 60) go(current + (dy < 0 ? 1 : -1));
+        touchStartY = null;
+    }, { passive: true });
+})();
+</script>
+</body>
+</html>
